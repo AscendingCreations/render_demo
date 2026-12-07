@@ -1,4 +1,5 @@
 #![allow(dead_code, clippy::collapsible_match, unused_imports)]
+#![recursion_limit = "256"]
 use backtrace::Backtrace;
 use camera::{
     Projection,
@@ -21,6 +22,7 @@ use graphics::{
     naga::{front::wgsl, valid::Validator},
     wgpu::NoopBackendOptions,
 };
+use input::PhysicalPosition;
 use log::{Level, LevelFilter, Metadata, Record, error, info, warn};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -133,6 +135,13 @@ impl winit::application::ApplicationHandler for Runner {
                 event_loop.create_window(win_attrs).expect("Create window"),
             );
 
+            if let Some(display_monitor) = window.available_monitors().nth(1) {
+                let pos = display_monitor.position();
+                let window_pos = PhysicalPosition { x: pos.x, y: pos.y };
+
+                window.set_outer_position(window_pos);
+            }
+
             info!("after window initiation");
             // Generates an Instance for WGPU. Sets WGPU to be allowed on all possible supported backends
             // These are DX12, DX11, Vulkan, Metal and Gles. if none of these work on a system they cant
@@ -156,6 +165,10 @@ impl winit::application::ApplicationHandler for Runner {
                         agility_sdk: None,
                     },
                     noop: NoopBackendOptions::default(),
+                    vulkan: wgpu::VulkanBackendOptions {
+                        swapchain_kind: wgpu::VulkanSwapchainKind::Native,
+                        agility_sdk: None,
+                    },
                 },
                 memory_budget_thresholds: MemoryBudgetThresholds::default(),
                 display: Some(Box::new(event_loop.owned_display_handle())),
@@ -190,6 +203,7 @@ impl winit::application::ApplicationHandler for Runner {
                         memory_hints: wgpu::MemoryHints::Performance,
                         trace: wgpu::Trace::Off,
                         experimental_features: ExperimentalFeatures::disabled(),
+                        default_queue: wgpu::wgt::QueueDescriptor::default(),
                     },
                     // How we are presenting the screen which causes it to either clip to a FPS limit or be unlimited.
                     wgpu::PresentMode::AutoNoVsync,
@@ -785,13 +799,13 @@ impl winit::application::ApplicationHandler for Runner {
             // Also tells the system to begin running the commands on the GPU.
             renderer.queue().submit(std::iter::once(encoder.finish()));
 
-            if *time3 < seconds {
+            /* if *time3 < seconds {
                 let mut pos = text.pos;
                 pos.x += 1.0;
 
                 text.set_pos(pos);
                 *time3 = seconds + 0.0001;
-            }
+            }*/
 
             if *time < seconds {
                 text.set_text(
@@ -800,7 +814,7 @@ impl winit::application::ApplicationHandler for Runner {
                     Shaping::Advanced,
                     Some(Align::Left),
                 );
-                text.set_pos(Vec3::new(-25.0, 0.0, 1.0));
+                //text.set_pos(Vec3::new(-25.0, 0.0, 1.0));
 
                 *fps = 0u32;
                 *time = seconds + 1.0;

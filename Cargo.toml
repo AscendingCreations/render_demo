@@ -9,18 +9,18 @@ resolver = "3"
 
 [dependencies]
 winit = { version = "0.30.12", features = ["serde"] }
-tokio = { version = "1.52.3", features = ["full"] }
-serde = { version = "1.0.228", features = ["derive"] }
-log = "0.4.33"
-backtrace = "0.3.76"
-futures = "0.3.32"
+tokio = { version = "1.54.1", features = ["full"] }
+serde = { version = "1.0.229", features = ["derive"] }
+log = "0.4.35"
+backtrace = "0.3.77"
+futures = "0.3.34"
 
 [dependencies.camera]
 #git = "https://github.com/AscendingCreations/AscendingLibraries"
 #rev = "f2324c1"
 #path = "../AscendingLibraries/camera"
 package = "ascending_camera"
-version = "0.9.0"
+version = "0.10.0"
 
 [dependencies.input]
 #git = "https://github.com/AscendingCreations/AscendingLibraries"
@@ -37,7 +37,7 @@ package = "ascending_graphics"
 #disable-features = true
 #features = ["crate_passthru"]
 features = ["static_dx"]
-version = "0.44.0"
+version = "0.48.0"
 
 [dependencies.time]
 #path = "../ascendinglibraries/time"
@@ -45,7 +45,7 @@ version = "0.44.0"
 #features = ["static_dx"]
 #git = "https://github.com/AscendingCreations/AscendingLibraries"
 package = "ascending_time"
-version = "0.3.0"
+version = "0.5.1"
 
 [profile.dev]
 opt-level = 0
